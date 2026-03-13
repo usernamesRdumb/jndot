@@ -1,0 +1,1697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JN // Security Researcher</title>
+<meta name="description" content="Security researcher, tool developer, and builder. Projects in offensive security, forensics, and systems tooling.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #080d14;
+  --bg1:      #0d1421;
+  --bg2:      #111927;
+  --border:   rgba(100,255,218,0.1);
+  --teal:     #64ffda;
+  --teal-dim: rgba(100,255,218,0.5);
+  --teal-faint: rgba(100,255,218,0.06);
+  --teal-glow: rgba(100,255,218,0.15);
+  --text:     #ccd6f6;
+  --text-dim: #8892b0;
+  --text-mute:#4a5568;
+  --red:      #ff6b6b;
+  --amber:    #ffd166;
+  --blue:     #7eb8ff;
+  --mono:     'JetBrains Mono', monospace;
+  --display:  'Syne', sans-serif;
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text-dim);
+  font-family: var(--mono);
+  font-size: 14px;
+  line-height: 1.7;
+  overflow-x: hidden;
+}
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+/* ─── SELECTION ─── */
+::selection { background: rgba(100,255,218,0.2); color: var(--teal); }
+
+/* ─── LAYOUT ─── */
+.wrap { max-width: 1000px; margin: 0 auto; padding: 0 2rem; }
+
+/* ─── NAV ─── */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  background: rgba(8,13,20,0.85);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+
+.nav-inner {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 2rem;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.nav-logo {
+  font-family: var(--display);
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--teal);
+  text-decoration: none;
+  letter-spacing: 0.05em;
+}
+
+.nav-links {
+  display: flex;
+  gap: 0.25rem;
+  list-style: none;
+}
+
+.nav-links a {
+  color: var(--text-dim);
+  text-decoration: none;
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 0.4rem 0.75rem;
+  border-radius: 3px;
+  transition: all 0.2s;
+}
+
+.nav-links a:hover {
+  color: var(--teal);
+  background: var(--teal-faint);
+}
+
+.term-btn {
+  background: transparent;
+  border: 1px solid var(--teal);
+  color: var(--teal);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding: 0.4rem 1rem;
+  cursor: pointer;
+  border-radius: 3px;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.term-btn:hover {
+  background: var(--teal-faint);
+  box-shadow: 0 0 20px var(--teal-glow);
+}
+
+.term-btn .blink {
+  width: 7px; height: 12px;
+  background: var(--teal);
+  display: inline-block;
+  animation: blink 1s step-end infinite;
+}
+
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+/* ─── HERO ─── */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  padding-top: 60px;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -200px; right: -200px;
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(100,255,218,0.04) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.hero::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--border), transparent);
+}
+
+.hero-content { padding: 4rem 0; }
+
+.hero-pre {
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  color: var(--teal);
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.hero-pre::before {
+  content: '';
+  width: 30px; height: 1px;
+  background: var(--teal);
+}
+
+.hero-name {
+  font-family: var(--display);
+  font-size: clamp(3.5rem, 9vw, 6.5rem);
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1;
+  margin-bottom: 0.5rem;
+  letter-spacing: -0.02em;
+}
+
+.hero-name span { color: var(--teal); }
+
+.hero-handle {
+  font-size: 1rem;
+  color: var(--text-dim);
+  margin-bottom: 2rem;
+  letter-spacing: 0.05em;
+}
+
+.hero-handle span {
+  color: var(--teal-dim);
+}
+
+.hero-desc {
+  font-size: 0.9rem;
+  color: var(--text-dim);
+  max-width: 520px;
+  line-height: 1.9;
+  margin-bottom: 2.5rem;
+  border-left: 2px solid var(--teal);
+  padding-left: 1.25rem;
+}
+
+.hero-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem;
+  margin-bottom: 2.5rem;
+}
+
+.stat-item { }
+
+.stat-num {
+  font-family: var(--display);
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--teal);
+  line-height: 1;
+  display: block;
+}
+
+.stat-lbl {
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
+  color: var(--text-mute);
+  text-transform: uppercase;
+}
+
+.hero-cta {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.btn {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding: 0.75rem 1.5rem;
+  border-radius: 3px;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-primary {
+  background: var(--teal);
+  color: var(--bg);
+  font-weight: 700;
+}
+
+.btn-primary:hover {
+  box-shadow: 0 0 30px var(--teal-glow);
+  transform: translateY(-1px);
+}
+
+.btn-outline {
+  background: transparent;
+  color: var(--teal);
+  border: 1px solid var(--teal);
+}
+
+.btn-outline:hover {
+  background: var(--teal-faint);
+  box-shadow: 0 0 20px var(--teal-glow);
+}
+
+/* ─── SECTION BASE ─── */
+section {
+  padding: 5rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.sec-head {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 3rem;
+}
+
+.sec-num {
+  font-size: 0.7rem;
+  color: var(--teal);
+  letter-spacing: 0.1em;
+}
+
+.sec-title {
+  font-family: var(--display);
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--text);
+  letter-spacing: -0.01em;
+}
+
+.sec-line {
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* ─── ABOUT ─── */
+.about-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4rem;
+  align-items: start;
+}
+
+.about-text p {
+  font-size: 0.875rem;
+  line-height: 1.9;
+  color: var(--text-dim);
+  margin-bottom: 1.25rem;
+}
+
+.about-text p:last-child { margin-bottom: 0; }
+
+.about-text strong {
+  color: var(--teal);
+  font-weight: 500;
+}
+
+.about-facts {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+}
+
+.fact-row {
+  background: var(--bg1);
+  padding: 0.85rem 1.25rem;
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  font-size: 0.8rem;
+}
+
+.fact-key {
+  color: var(--teal);
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  padding-top: 0.15rem;
+  min-width: 80px;
+}
+
+.fact-val {
+  color: var(--text-dim);
+  line-height: 1.5;
+}
+
+/* ─── SKILLS ─── */
+.skills-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.5rem;
+}
+
+.skill-cat {
+  background: var(--bg1);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1.5rem;
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+.skill-cat:hover {
+  border-color: rgba(100,255,218,0.3);
+  transform: translateY(-2px);
+}
+
+.skill-cat-title {
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  color: var(--teal);
+  text-transform: uppercase;
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.skill-cat-title .ico { font-size: 0.9rem; }
+
+.skill-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.skill-tag {
+  font-size: 0.68rem;
+  letter-spacing: 0.05em;
+  color: var(--text-dim);
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  padding: 0.25rem 0.6rem;
+  border-radius: 3px;
+  transition: all 0.2s;
+}
+
+.skill-tag:hover {
+  color: var(--teal);
+  border-color: rgba(100,255,218,0.3);
+  background: var(--teal-faint);
+}
+
+/* ─── PROJECTS ─── */
+.projects-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+}
+
+.project-card {
+  background: var(--bg1);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  transition: all 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+
+.project-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 2px;
+  background: transparent;
+  transition: background 0.2s;
+}
+
+.project-card:hover {
+  border-color: rgba(100,255,218,0.3);
+  transform: translateY(-3px);
+  box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+}
+
+.project-card:hover::before {
+  background: var(--teal);
+}
+
+.proj-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.proj-icon { font-size: 1.5rem; }
+
+.proj-status-badge {
+  font-size: 0.58rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding: 0.2rem 0.5rem;
+  border-radius: 20px;
+  border: 1px solid;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.badge-active { color: var(--teal); border-color: rgba(100,255,218,0.3); }
+.badge-dev { color: var(--amber); border-color: rgba(255,209,102,0.3); }
+.badge-locked { color: var(--red); border-color: rgba(255,107,107,0.3); }
+
+.badge-dot {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.badge-active .badge-dot { animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+.proj-name {
+  font-family: var(--display);
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--text);
+  letter-spacing: -0.01em;
+}
+
+.proj-desc {
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  line-height: 1.8;
+  flex: 1;
+}
+
+.proj-stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.stack-tag {
+  font-size: 0.62rem;
+  color: var(--teal-dim);
+  letter-spacing: 0.05em;
+}
+
+.stack-tag::before { content: '# '; opacity: 0.5; }
+
+.proj-link {
+  font-size: 0.68rem;
+  color: var(--teal);
+  text-decoration: none;
+  letter-spacing: 0.1em;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: auto;
+  transition: gap 0.2s;
+}
+
+.proj-link:hover { gap: 0.6rem; }
+
+/* ─── HIGHLIGHTS ─── */
+.highlights-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+}
+
+.highlight-row {
+  background: var(--bg1);
+  padding: 1.25rem 1.5rem;
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  gap: 1.25rem;
+  align-items: start;
+  transition: background 0.2s;
+}
+
+.highlight-row:hover { background: var(--bg2); }
+
+.hi-num {
+  font-family: var(--display);
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: rgba(100,255,218,0.2);
+  line-height: 1;
+  padding-top: 0.1rem;
+}
+
+.hi-content { }
+
+.hi-title {
+  font-size: 0.85rem;
+  color: var(--text);
+  font-weight: 500;
+  margin-bottom: 0.25rem;
+}
+
+.hi-desc {
+  font-size: 0.78rem;
+  color: var(--text-mute);
+  line-height: 1.6;
+}
+
+/* ─── CONTACT ─── */
+.contact-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+}
+
+.contact-card {
+  background: var(--bg1);
+  padding: 1.5rem;
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  transition: all 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+
+.contact-card::after {
+  content: '→';
+  position: absolute;
+  bottom: 1.25rem; right: 1.5rem;
+  color: var(--text-mute);
+  font-size: 0.9rem;
+  transition: all 0.2s;
+}
+
+.contact-card:hover { background: var(--bg2); }
+.contact-card:hover::after { color: var(--teal); right: 1.25rem; }
+
+.cc-proto {
+  font-size: 0.6rem;
+  color: var(--text-mute);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.cc-label {
+  font-family: var(--display);
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.cc-handle {
+  font-size: 0.72rem;
+  color: var(--teal-dim);
+  letter-spacing: 0.05em;
+}
+
+/* ─── FOOTER ─── */
+footer {
+  padding: 3rem 0;
+}
+
+.footer-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.footer-left {
+  font-size: 0.7rem;
+  color: var(--text-mute);
+  letter-spacing: 0.05em;
+}
+
+.footer-right {
+  font-size: 0.65rem;
+  color: var(--text-mute);
+  letter-spacing: 0.1em;
+}
+
+/* ─── TERMINAL ─── */
+.term-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(8,13,20,0.6);
+  backdrop-filter: blur(4px);
+  z-index: 999;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 1rem 1rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+
+.term-overlay.open {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.term-window {
+  width: 100%;
+  max-width: 800px;
+  background: var(--bg1);
+  border: 1px solid rgba(100,255,218,0.25);
+  border-radius: 6px;
+  box-shadow: 0 -20px 80px rgba(0,0,0,0.6), 0 0 40px rgba(100,255,218,0.05);
+  transform: translateY(20px);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  overflow: hidden;
+}
+
+.term-overlay.open .term-window { transform: translateY(0); }
+
+.term-titlebar {
+  background: var(--bg2);
+  padding: 0.65rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.term-dot {
+  width: 11px; height: 11px;
+  border-radius: 50%;
+}
+
+.term-dot-r { background: #ff5f57; cursor: pointer; }
+.term-dot-y { background: #febc2e; }
+.term-dot-g { background: #28c840; }
+
+.term-title {
+  font-size: 0.68rem;
+  color: var(--text-mute);
+  letter-spacing: 0.1em;
+  margin-left: 0.5rem;
+}
+
+.term-body {
+  height: 360px;
+  overflow-y: auto;
+  padding: 1rem 1.25rem;
+  font-size: 0.8rem;
+  line-height: 1.7;
+}
+
+.term-body::-webkit-scrollbar { width: 3px; }
+.term-body::-webkit-scrollbar-thumb { background: var(--border); }
+
+.term-output { margin-bottom: 0.1rem; }
+.term-output.t-teal { color: var(--teal); }
+.term-output.t-dim { color: var(--text-mute); }
+.term-output.t-red { color: var(--red); }
+.term-output.t-amber { color: var(--amber); }
+.term-output.t-blue { color: var(--blue); }
+.term-output.t-text { color: var(--text-dim); }
+.term-output.t-blank { height: 0.5rem; }
+.term-output.t-cmd { color: var(--text); }
+.term-output.t-cmd::before { content: '> '; color: var(--teal); }
+
+.term-input-row {
+  display: flex;
+  align-items: center;
+  padding: 0.75rem 1.25rem;
+  border-top: 1px solid var(--border);
+  gap: 0.5rem;
+}
+
+.term-prompt-str {
+  font-size: 0.8rem;
+  color: var(--teal);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.term-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  color: var(--text);
+  caret-color: var(--teal);
+}
+
+.term-hint {
+  font-size: 0.62rem;
+  color: var(--text-mute);
+  letter-spacing: 0.08em;
+  padding: 0.35rem 1.25rem 0.5rem;
+  border-top: 1px solid var(--border);
+}
+
+/* ─── ANIMATIONS ─── */
+.fade-in {
+  opacity: 0;
+  transform: translateY(20px);
+  animation: fadeUp 0.6s ease forwards;
+}
+
+@keyframes fadeUp {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.fade-in:nth-child(1) { animation-delay: 0.1s; }
+.fade-in:nth-child(2) { animation-delay: 0.2s; }
+.fade-in:nth-child(3) { animation-delay: 0.3s; }
+.fade-in:nth-child(4) { animation-delay: 0.4s; }
+.fade-in:nth-child(5) { animation-delay: 0.5s; }
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 768px) {
+  .about-grid { grid-template-columns: 1fr; gap: 2rem; }
+  .projects-grid { grid-template-columns: 1fr; }
+  .nav-links { display: none; }
+  .hero-stats { gap: 1.5rem; }
+  .wrap { padding: 0 1.25rem; }
+  section { padding: 3rem 0; }
+  .hero-content { padding: 3rem 0; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <a href="#" class="nav-logo">JN</a>
+    <ul class="nav-links">
+      <li><a href="#about">about</a></li>
+      <li><a href="#skills">skills</a></li>
+      <li><a href="#projects">projects</a></li>
+      <li><a href="#highlights">highlights</a></li>
+      <li><a href="#contact">contact</a></li>
+    </ul>
+    <button class="term-btn" id="termToggle">
+      <span>_terminal</span>
+      <span class="blink"></span>
+    </button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" style="border-bottom:1px solid var(--border);">
+  <div class="wrap">
+    <div class="hero-content">
+      <div class="hero-pre fade-in">Security Researcher &amp; Tool Developer</div>
+      <h1 class="hero-name fade-in">Johnny<span>.</span><br>Nirvana<span>.</span></h1>
+      <div class="hero-handle fade-in">@ImJohnnyNirvana &nbsp;/&nbsp; <span>github.com/usernamesRdumb</span></div>
+      <p class="hero-desc fade-in">
+        I build offensive security tools, dig into vulnerabilities, and ship open-source projects that do real work. 
+        25+ years across art and technology. The tools speak louder than the resume.
+      </p>
+      <div class="hero-stats fade-in">
+        <div class="stat-item">
+          <span class="stat-num">25+</span>
+          <span class="stat-lbl">Years in Tech</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-num">4+</span>
+          <span class="stat-lbl">Tools Built</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-num">$1M+</span>
+          <span class="stat-lbl">Token Launch</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-num">∞</span>
+          <span class="stat-lbl">Curiosity</span>
+        </div>
+      </div>
+      <div class="hero-cta fade-in">
+        <a href="#projects" class="btn btn-primary">View Projects</a>
+        <a href="https://github.com/usernamesRdumb" target="_blank" class="btn btn-outline">GitHub</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">01</span>
+      <h2 class="sec-title">About</h2>
+      <div class="sec-line"></div>
+    </div>
+    <div class="about-grid">
+      <div class="about-text">
+        <p>
+          I'm a <strong>security researcher and tool developer</strong> with roots deep in both art and technology. 
+          My work sits at the intersection of offensive security, systems programming, and creative engineering -- 
+          building tools that solve real problems and uncovering vulnerabilities before the wrong people do.
+        </p>
+        <p>
+          My background spans <strong>cybersecurity, Python/Bash scripting, CAD drafting, Solana blockchain development, 
+          and AI</strong>. I work primarily on Kali Linux, operate across mobile and desktop environments, 
+          and prefer CLI-first workflows. Currently pursuing <strong>CompTIA Security+</strong> and mapping a 
+          phased path into professional offensive security.
+        </p>
+        <p>
+          Beyond security: published author, musician, 3D modeler, and lifelong builder. 
+          The same drive that goes into writing a novel goes into writing an exploit. 
+          <strong>It's all systems thinking.</strong>
+        </p>
+      </div>
+      <div class="about-facts">
+        <div class="fact-row">
+          <span class="fact-key">Focus</span>
+          <span class="fact-val">Offensive Security, Tool Development, Bug Bounty</span>
+        </div>
+        <div class="fact-row">
+          <span class="fact-key">OS</span>
+          <span class="fact-val">Kali Linux (primary), Android / Termux, Windows</span>
+        </div>
+        <div class="fact-row">
+          <span class="fact-key">Languages</span>
+          <span class="fact-val">Python, Bash, JavaScript, Solidity</span>
+        </div>
+        <div class="fact-row">
+          <span class="fact-key">Certs</span>
+          <span class="fact-val">CompTIA Security+ (in progress)</span>
+        </div>
+        <div class="fact-row">
+          <span class="fact-key">Platforms</span>
+          <span class="fact-val">HackerOne, GitHub, Flipper Zero</span>
+        </div>
+        <div class="fact-row">
+          <span class="fact-key">Also</span>
+          <span class="fact-val">Published author, musician, 3D modeler, AI researcher</span>
+        </div>
+        <div class="fact-row">
+          <span class="fact-key">Based</span>
+          <span class="fact-val">Florida, USA</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">02</span>
+      <h2 class="sec-title">Skills</h2>
+      <div class="sec-line"></div>
+    </div>
+    <div class="skills-grid">
+      <div class="skill-cat">
+        <div class="skill-cat-title"><span class="ico">🔐</span> Offensive Security</div>
+        <div class="skill-tags">
+          <span class="skill-tag">Penetration Testing</span>
+          <span class="skill-tag">SQL Injection</span>
+          <span class="skill-tag">Bug Bounty</span>
+          <span class="skill-tag">Network Analysis</span>
+          <span class="skill-tag">Wireshark</span>
+          <span class="skill-tag">Bettercap</span>
+          <span class="skill-tag">Nmap</span>
+          <span class="skill-tag">OSINT</span>
+          <span class="skill-tag">Social Engineering</span>
+        </div>
+      </div>
+      <div class="skill-cat">
+        <div class="skill-cat-title"><span class="ico">⚡</span> Development</div>
+        <div class="skill-tags">
+          <span class="skill-tag">Python</span>
+          <span class="skill-tag">Bash / Shell</span>
+          <span class="skill-tag">JavaScript</span>
+          <span class="skill-tag">HTML / CSS</span>
+          <span class="skill-tag">Solidity</span>
+          <span class="skill-tag">Node.js</span>
+          <span class="skill-tag">PyQt5</span>
+          <span class="skill-tag">TensorFlow</span>
+          <span class="skill-tag">REST APIs</span>
+        </div>
+      </div>
+      <div class="skill-cat">
+        <div class="skill-cat-title"><span class="ico">🛠</span> Tools &amp; Hardware</div>
+        <div class="skill-tags">
+          <span class="skill-tag">Kali Linux</span>
+          <span class="skill-tag">Flipper Zero</span>
+          <span class="skill-tag">Termux / proot</span>
+          <span class="skill-tag">Metasploit</span>
+          <span class="skill-tag">Burp Suite</span>
+          <span class="skill-tag">TryHackMe</span>
+          <span class="skill-tag">HackerOne</span>
+          <span class="skill-tag">Git / GitHub</span>
+        </div>
+      </div>
+      <div class="skill-cat">
+        <div class="skill-cat-title"><span class="ico">⛓</span> Blockchain / Web3</div>
+        <div class="skill-tags">
+          <span class="skill-tag">Solana</span>
+          <span class="skill-tag">NFT Development</span>
+          <span class="skill-tag">Token Launch</span>
+          <span class="skill-tag">SNS / .sol Domains</span>
+          <span class="skill-tag">IPFS</span>
+          <span class="skill-tag">Privy</span>
+          <span class="skill-tag">Web3 Auth</span>
+        </div>
+      </div>
+      <div class="skill-cat">
+        <div class="skill-cat-title"><span class="ico">🤖</span> AI / ML</div>
+        <div class="skill-tags">
+          <span class="skill-tag">Deep Q-Learning</span>
+          <span class="skill-tag">Neural Networks</span>
+          <span class="skill-tag">TensorBoard</span>
+          <span class="skill-tag">Multi-Agent Systems</span>
+          <span class="skill-tag">Gradio</span>
+          <span class="skill-tag">PyTorch</span>
+          <span class="skill-tag">Simulation</span>
+        </div>
+      </div>
+      <div class="skill-cat">
+        <div class="skill-cat-title"><span class="ico">🎨</span> Creative / Design</div>
+        <div class="skill-tags">
+          <span class="skill-tag">CAD Drafting</span>
+          <span class="skill-tag">3D Modeling</span>
+          <span class="skill-tag">Music Production</span>
+          <span class="skill-tag">Technical Writing</span>
+          <span class="skill-tag">Published Author</span>
+          <span class="skill-tag">UI/UX</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">03</span>
+      <h2 class="sec-title">Projects</h2>
+      <div class="sec-line"></div>
+    </div>
+    <div class="projects-grid">
+
+      <div class="project-card">
+        <div class="proj-header">
+          <span class="proj-icon">💉</span>
+          <span class="proj-status-badge badge-active"><span class="badge-dot"></span>Active</span>
+        </div>
+        <div class="proj-name">QuantumSQLi</div>
+        <p class="proj-desc">Advanced SQL injection analysis and exploitation tool built for bug bounty workflows. 
+        Automates detection, payload testing, and vulnerability reporting across modern web targets.</p>
+        <div class="proj-stack">
+          <span class="stack-tag">Python</span>
+          <span class="stack-tag">SQLi</span>
+          <span class="stack-tag">Bug Bounty</span>
+          <span class="stack-tag">CLI</span>
+        </div>
+        <a href="https://github.com/usernamesRdumb" class="proj-link" target="_blank">View on GitHub →</a>
+      </div>
+
+      <div class="project-card">
+        <div class="proj-header">
+          <span class="proj-icon">👁</span>
+          <span class="proj-status-badge badge-active"><span class="badge-dot"></span>Active</span>
+        </div>
+        <div class="proj-name">PhantomScope</div>
+        <p class="proj-desc">Video steganography forensics framework. Detects and extracts hidden data embedded in video files. 
+        Designed for digital forensics investigators and security researchers dealing with covert communication channels.</p>
+        <div class="proj-stack">
+          <span class="stack-tag">Python</span>
+          <span class="stack-tag">Forensics</span>
+          <span class="stack-tag">Steganography</span>
+          <span class="stack-tag">CV</span>
+        </div>
+        <a href="https://github.com/usernamesRdumb" class="proj-link" target="_blank">View on GitHub →</a>
+      </div>
+
+      <div class="project-card">
+        <div class="proj-header">
+          <span class="proj-icon">📡</span>
+          <span class="proj-status-badge badge-dev"><span class="badge-dot"></span>In Dev</span>
+        </div>
+        <div class="proj-name">Flipper Tag Harvester</div>
+        <p class="proj-desc">Custom FAP (Flipper Application) for the Flipper Zero. Harvests and catalogs NFC/RFID tag data 
+        in the field for security auditing and access control research.</p>
+        <div class="proj-stack">
+          <span class="stack-tag">C</span>
+          <span class="stack-tag">Flipper Zero</span>
+          <span class="stack-tag">NFC / RFID</span>
+          <span class="stack-tag">RF</span>
+        </div>
+        <a href="https://github.com/usernamesRdumb" class="proj-link" target="_blank">View on GitHub →</a>
+      </div>
+
+      <div class="project-card">
+        <div class="proj-header">
+          <span class="proj-icon">🧠</span>
+          <span class="proj-status-badge badge-dev"><span class="badge-dot"></span>In Dev</span>
+        </div>
+        <div class="proj-name">deepQnet</div>
+        <p class="proj-desc">Multi-agent artificial life simulation powered by Dueling DQN with evolutionary pressure. 
+        Agents compete, adapt, and evolve strategies in real-time. Visualized through PyGame with TensorBoard analytics.</p>
+        <div class="proj-stack">
+          <span class="stack-tag">Python</span>
+          <span class="stack-tag">TensorFlow</span>
+          <span class="stack-tag">PyGame</span>
+          <span class="stack-tag">Deep RL</span>
+        </div>
+        <a href="https://github.com/usernamesRdumb" class="proj-link" target="_blank">View on GitHub →</a>
+      </div>
+
+      <div class="project-card">
+        <div class="proj-header">
+          <span class="proj-icon">💬</span>
+          <span class="proj-status-badge badge-active"><span class="badge-dot"></span>Active</span>
+        </div>
+        <div class="proj-name">BTMesh</div>
+        <p class="proj-desc">Bluetooth-based local mesh messaging app built in Termux. Enables off-grid device-to-device 
+        communication with no internet dependency. Designed for infrastructure-failure scenarios and field operations.</p>
+        <div class="proj-stack">
+          <span class="stack-tag">Python</span>
+          <span class="stack-tag">Bluetooth</span>
+          <span class="stack-tag">Android</span>
+          <span class="stack-tag">Termux</span>
+        </div>
+        <a href="https://github.com/usernamesRdumb" class="proj-link" target="_blank">View on GitHub →</a>
+      </div>
+
+      <div class="project-card">
+        <div class="proj-header">
+          <span class="proj-icon">🌐</span>
+          <span class="proj-status-badge badge-dev"><span class="badge-dot"></span>In Dev</span>
+        </div>
+        <div class="proj-name">PhantomNet</div>
+        <p class="proj-desc">Decentralized anonymous web protocol combining Solana Name Service, IPFS, and Tor for 
+        censorship-resistant, identity-optional publishing. A privacy-first alternative infrastructure layer.</p>
+        <div class="proj-stack">
+          <span class="stack-tag">Solana</span>
+          <span class="stack-tag">IPFS</span>
+          <span class="stack-tag">Tor</span>
+          <span class="stack-tag">SNS</span>
+        </div>
+        <a href="https://github.com/usernamesRdumb" class="proj-link" target="_blank">View on GitHub →</a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- HIGHLIGHTS -->
+<section id="highlights">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">04</span>
+      <h2 class="sec-title">Highlights</h2>
+      <div class="sec-line"></div>
+    </div>
+    <div class="highlights-list">
+      <div class="highlight-row">
+        <div class="hi-num">01</div>
+        <div class="hi-content">
+          <div class="hi-title">Launched a Solana token to $1M+ market cap</div>
+          <div class="hi-desc">Self-assembled and led a global team from concept to seven-figure market cap. Handled 
+          tokenomics, community, smart contracts, and cross-timezone coordination.</div>
+        </div>
+      </div>
+      <div class="highlight-row">
+        <div class="hi-num">02</div>
+        <div class="hi-content">
+          <div class="hi-title">Core artist on Cets on Creck NFT team</div>
+          <div class="hi-desc">One of the artists on a high-profile Solana NFT project. Contributed original artwork 
+          to a collection that became recognized within the Solana ecosystem.</div>
+        </div>
+      </div>
+      <div class="highlight-row">
+        <div class="hi-num">03</div>
+        <div class="hi-content">
+          <div class="hi-title">Published author</div>
+          <div class="hi-desc">Written and published original work. Current projects include a book exploring simulation 
+          theory, mysticism, and information physics -- and a YA allegorical novel.</div>
+        </div>
+      </div>
+      <div class="highlight-row">
+        <div class="hi-num">04</div>
+        <div class="hi-content">
+          <div class="hi-title">Presented at Physics Information Institute conference</div>
+          <div class="hi-desc">Attended a physics conference hosted by Dr. Melvin Vopson. Produced formal LaTeX 
+          submissions targeting mathematical frameworks in theoretical physics research.</div>
+        </div>
+      </div>
+      <div class="highlight-row">
+        <div class="hi-num">05</div>
+        <div class="hi-content">
+          <div class="hi-title">25+ years across art and technology</div>
+          <div class="hi-desc">Painting, drawing, 3D modeling, CAD drafting, music production, guitar, writing, 
+          and software development -- the long view creates pattern recognition others miss.</div>
+        </div>
+      </div>
+      <div class="highlight-row">
+        <div class="hi-num">06</div>
+        <div class="hi-content">
+          <div class="hi-title">Active bug bounty hunter on HackerOne</div>
+          <div class="hi-desc">Building a track record in responsible disclosure. QuantumSQLi is a direct output 
+          of tools developed for real bug bounty workflow efficiency.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">05</span>
+      <h2 class="sec-title">Contact</h2>
+      <div class="sec-line"></div>
+    </div>
+    <div class="contact-grid">
+      <a class="contact-card" href="https://github.com/usernamesRdumb" target="_blank">
+        <span class="cc-proto">git://</span>
+        <span class="cc-label">GitHub</span>
+        <span class="cc-handle">usernamesRdumb</span>
+      </a>
+      <a class="contact-card" href="https://x.com/ImJohnnyNirvana" target="_blank">
+        <span class="cc-proto">https://</span>
+        <span class="cc-label">X / Twitter</span>
+        <span class="cc-handle">@ImJohnnyNirvana</span>
+      </a>
+      <a class="contact-card" href="https://hackerone.com" target="_blank">
+        <span class="cc-proto">bug://</span>
+        <span class="cc-label">HackerOne</span>
+        <span class="cc-handle">Bug Bounty Profile</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="wrap">
+    <div class="footer-inner">
+      <span class="footer-left">JN // Security Researcher &amp; Tool Developer</span>
+      <span class="footer-right">© 2026 &nbsp;·&nbsp; All sessions logged.</span>
+    </div>
+  </div>
+</footer>
+
+<!-- TERMINAL OVERLAY -->
+<div class="term-overlay" id="termOverlay">
+  <div class="term-window" id="termWindow">
+    <div class="term-titlebar">
+      <div class="term-dot term-dot-r" id="termClose"></div>
+      <div class="term-dot term-dot-y"></div>
+      <div class="term-dot term-dot-g"></div>
+      <span class="term-title">jn@terminal — bash</span>
+    </div>
+    <div class="term-body" id="termBody"></div>
+    <div class="term-input-row">
+      <span class="term-prompt-str">jn@terminal:~$</span>
+      <input type="text" class="term-input" id="termInput" autocomplete="off" spellcheck="false" placeholder="type 'help' to begin...">
+    </div>
+    <div class="term-hint">↑↓ history &nbsp;·&nbsp; TAB autocomplete &nbsp;·&nbsp; ESC close</div>
+  </div>
+</div>
+
+<script>
+// ─── TERMINAL ENGINE ──────────────────────────────────────────────────────────
+const termOverlay = document.getElementById('termOverlay');
+const termBody    = document.getElementById('termBody');
+const termInput   = document.getElementById('termInput');
+const termToggle  = document.getElementById('termToggle');
+const termClose   = document.getElementById('termClose');
+
+let isOpen = false;
+let cmdHistory = [];
+let historyIdx = -1;
+
+const COMMANDS = [
+  'help','about','skills','projects','highlights','contact',
+  'clear','whoami','ls','uname','history','nmap','ping',
+  'sudo','cat','matrix','socrates','entropy','hack','exit'
+];
+
+function openTerm() {
+  isOpen = true;
+  termOverlay.classList.add('open');
+  setTimeout(() => termInput.focus(), 250);
+  if (termBody.children.length === 0) {
+    printWelcome();
+  }
+}
+
+function closeTerm() {
+  isOpen = false;
+  termOverlay.classList.remove('open');
+}
+
+termToggle.addEventListener('click', () => isOpen ? closeTerm() : openTerm());
+termClose.addEventListener('click', closeTerm);
+
+termOverlay.addEventListener('click', (e) => {
+  if (e.target === termOverlay) closeTerm();
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && isOpen) closeTerm();
+  if (e.key === '`' && !isOpen) openTerm();
+});
+
+function print(text, cls = 't-text', delay = 0) {
+  return new Promise(resolve => {
+    setTimeout(() => {
+      const line = document.createElement('div');
+      line.className = 'term-output ' + cls;
+      line.innerHTML = text === '' ? '&nbsp;' : text;
+      termBody.appendChild(line);
+      termBody.scrollTop = termBody.scrollHeight;
+      resolve();
+    }, delay);
+  });
+}
+
+function blank(delay = 0) { return print('', 't-blank', delay); }
+
+function printWelcome() {
+  const lines = [
+    ['jn@terminal v1.0 -- unauthorized access is futile.', 't-teal', 0],
+    ['────────────────────────────────────────────────────', 't-dim', 60],
+    ['Type <span style="color:var(--teal)">help</span> to list available commands.', 't-text', 120],
+    ['', 't-blank', 180],
+  ];
+  lines.forEach(([t,c,d]) => print(t,c,d));
+}
+
+async function runCommand(cmd) {
+  const raw = cmd.trim();
+  if (!raw) return;
+
+  cmdHistory.unshift(raw);
+  historyIdx = -1;
+
+  await print(`jn@terminal:~$ ${raw}`, 't-cmd');
+
+  const parts = raw.toLowerCase().split(' ');
+  const base  = parts[0];
+  const args  = parts.slice(1).join(' ');
+
+  switch (base) {
+
+    case 'help':
+      await blank();
+      await print('Available commands:', 't-teal');
+      await blank();
+      const cmds = [
+        ['about',      'Who I am'],
+        ['skills',     'Technical capabilities'],
+        ['projects',   'Tools and builds'],
+        ['highlights', 'Key accomplishments'],
+        ['contact',    'How to reach me'],
+        ['ls',         'List site sections'],
+        ['whoami',     'Identity check'],
+        ['uname',      'System information'],
+        ['nmap',       'Scan the network'],
+        ['ping',       'Ping a target'],
+        ['history',    'Command history'],
+        ['clear',      'Clear terminal'],
+        ['exit',       'Close terminal'],
+        ['',           ''],
+        ['...and a few hidden ones.', ''],
+      ];
+      for (const [c, d] of cmds) {
+        if (!c) { await blank(); continue; }
+        if (!d) { await print(c, 't-dim'); continue; }
+        await print(`  <span style="color:var(--teal);min-width:110px;display:inline-block">${c}</span> <span style="color:var(--text-mute)">${d}</span>`, 't-text');
+      }
+      await blank();
+      break;
+
+    case 'about':
+      await blank();
+      await print('// ABOUT', 't-teal');
+      await blank();
+      await print('Security researcher and tool developer.', 't-text');
+      await print('25+ years across art and technology.', 't-text');
+      await print('Kali Linux. Python. Bash. Solana. The works.', 't-text');
+      await print('The tools speak louder than the resume.', 't-text');
+      await blank();
+      await print('→ <a href="#about" style="color:var(--teal)" onclick="document.getElementById(\'termOverlay\').classList.remove(\'open\');isOpen=false">scroll to about section</a>', 't-text');
+      await blank();
+      break;
+
+    case 'skills':
+      await blank();
+      await print('// SKILLS INDEX', 't-teal');
+      await blank();
+      const skills = [
+        ['SECURITY',    'Pentesting, SQLi, Bug Bounty, OSINT, Wireshark, Bettercap, Nmap'],
+        ['DEVELOPMENT', 'Python, Bash, JavaScript, Solidity, Node.js, PyQt5, TensorFlow'],
+        ['HARDWARE',    'Kali Linux, Flipper Zero, Termux, RF/NFC/RFID'],
+        ['WEB3',        'Solana, NFT, Token Launch, SNS, IPFS, Privy'],
+        ['AI / ML',     'Deep Q-Learning, Neural Nets, Multi-Agent Sim, TensorBoard'],
+        ['CREATIVE',    'CAD, 3D Modeling, Music Production, Published Author'],
+      ];
+      for (const [k, v] of skills) {
+        await print(`  <span style="color:var(--amber);min-width:120px;display:inline-block">${k}</span> <span style="color:var(--text-mute)">${v}</span>`, 't-text');
+      }
+      await blank();
+      break;
+
+    case 'projects':
+      await blank();
+      await print('// PROJECT INDEX', 't-teal');
+      await blank();
+      const projs = [
+        ['QuantumSQLi',      'active',  'Advanced SQL injection tool for bug bounty'],
+        ['PhantomScope',     'active',  'Video steganography forensics framework'],
+        ['Flipper Tag FAP',  'in dev',  'NFC/RFID harvester for Flipper Zero'],
+        ['deepQnet',         'in dev',  'Multi-agent Dueling DQN evolution sim'],
+        ['BTMesh',           'active',  'Bluetooth mesh messaging for offline ops'],
+        ['PhantomNet',       'in dev',  'Decentralized anonymous web protocol'],
+      ];
+      for (const [n, s, d] of projs) {
+        const sc = s === 'active' ? 'var(--teal)' : 'var(--amber)';
+        await print(`  <span style="color:var(--text);min-width:160px;display:inline-block">${n}</span><span style="color:${sc};margin-right:1rem">[${s}]</span><span style="color:var(--text-mute)">${d}</span>`, 't-text');
+      }
+      await blank();
+      await print('→ <a href="#projects" style="color:var(--teal)" onclick="document.getElementById(\'termOverlay\').classList.remove(\'open\');isOpen=false">view full project cards</a>', 't-text');
+      await blank();
+      break;
+
+    case 'highlights':
+      await blank();
+      await print('// HIGHLIGHTS', 't-teal');
+      await blank();
+      const hi = [
+        'Launched a Solana token to $1M+ market cap',
+        'Core artist on Cets on Creck NFT project',
+        'Published author',
+        'Presented at Physics Information Institute conference',
+        'Active bug bounty hunter on HackerOne',
+        '25+ years across art and technology',
+      ];
+      hi.forEach((h,i) => print(`  ${String(i+1).padStart(2,'0')}  ${h}`, 't-text'));
+      await blank();
+      break;
+
+    case 'contact':
+      await blank();
+      await print('// CONTACT CHANNELS', 't-teal');
+      await blank();
+      await print('  <span style="color:var(--teal)">GitHub</span>    github.com/usernamesRdumb', 't-text');
+      await print('  <span style="color:var(--teal)">X</span>         @ImJohnnyNirvana', 't-text');
+      await print('  <span style="color:var(--teal)">HackerOne</span> bug bounty profile', 't-text');
+      await blank();
+      break;
+
+    case 'ls':
+      await blank();
+      await print('drwxr-xr-x  <a href="#about" style="color:var(--teal)" onclick="closeTerm()">about/</a>', 't-text');
+      await print('drwxr-xr-x  <a href="#skills" style="color:var(--teal)" onclick="closeTerm()">skills/</a>', 't-text');
+      await print('drwxr-xr-x  <a href="#projects" style="color:var(--teal)" onclick="closeTerm()">projects/</a>', 't-text');
+      await print('drwxr-xr-x  <a href="#highlights" style="color:var(--teal)" onclick="closeTerm()">highlights/</a>', 't-text');
+      await print('drwxr-xr-x  <a href="#contact" style="color:var(--teal)" onclick="closeTerm()">contact/</a>', 't-text');
+      await print('-rw-r--r--  <span style="color:var(--text-mute)">secret.txt</span>  [restricted]', 't-text');
+      await blank();
+      break;
+
+    case 'whoami':
+      await blank();
+      await print('jn', 't-teal');
+      await print('uid=0(root) gid=0(root) groups=0(root)', 't-text');
+      await blank();
+      break;
+
+    case 'uname':
+      await blank();
+      await print('Linux jn-terminal 6.6.0-kali-amd64 #1 SMP PREEMPT_DYNAMIC', 't-text');
+      await print('x86_64 GNU/Linux', 't-text');
+      await blank();
+      break;
+
+    case 'history':
+      await blank();
+      if (cmdHistory.length <= 1) {
+        await print('No history yet.', 't-dim');
+      } else {
+        cmdHistory.slice(1).forEach((c,i) =>
+          print(`  ${String(i+1).padStart(3)} ${c}`, 't-text')
+        );
+      }
+      await blank();
+      break;
+
+    case 'clear':
+      termBody.innerHTML = '';
+      break;
+
+    case 'exit':
+      closeTerm();
+      break;
+
+    case 'sudo':
+      await blank();
+      await print('nice try.', 't-red');
+      await blank();
+      break;
+
+    case 'nmap':
+      await blank();
+      await print(`Starting Nmap 7.94 ( https://nmap.org )`, 't-dim');
+      await print(`Scanning ${args || 'localhost'} [1000 ports]`, 't-text', 200);
+      await print('...', 't-dim', 600);
+      await blank(900);
+      await print('PORT      STATE  SERVICE', 't-teal', 1000);
+      await print('22/tcp    open   ssh', 't-text', 1100);
+      await print('80/tcp    open   http', 't-text', 1200);
+      await print('443/tcp   open   https', 't-text', 1300);
+      await print('31337/tcp open   <span style="color:var(--amber)">???</span>', 't-text', 1400);
+      await blank(1500);
+      await print('Nmap done: 1 IP address (1 host up)', 't-dim', 1600);
+      await blank(1700);
+      break;
+
+    case 'ping':
+      await blank();
+      const target = args || 'hackerone.com';
+      await print(`PING ${target}`, 't-text');
+      for (let i = 0; i < 4; i++) {
+        const ms = (Math.random()*20+8).toFixed(3);
+        await print(`64 bytes from ${target}: icmp_seq=${i+1} ttl=64 time=${ms} ms`, 't-text', i * 300);
+      }
+      await blank(1300);
+      await print(`--- ${target} ping statistics ---`, 't-dim', 1400);
+      await print('4 packets transmitted, 4 received, 0% packet loss', 't-teal', 1500);
+      await blank(1600);
+      break;
+
+    case 'cat':
+      if (args === 'secret.txt') {
+        await blank();
+        await print('[DECRYPTING]', 't-amber');
+        await blank(400);
+        await print('"The quieter you become, the more you can hear."', 't-teal', 600);
+        await blank(700);
+        await print('-- not ram dass. not sun tzu. just facts.', 't-dim', 800);
+        await blank(900);
+      } else if (args === '/etc/passwd') {
+        await blank();
+        await print('root:x:0:0:root:/root:/bin/bash', 't-text');
+        await print('jn:x:1337:1337:Johnny Nirvana:/home/jn:/bin/zsh', 't-teal');
+        await print('[... 47 lines redacted ...]', 't-dim');
+        await blank();
+      } else {
+        await blank();
+        await print(`cat: ${args || '(no file specified)'}: No such file or directory`, 't-red');
+        await print('Hint: try "cat secret.txt"', 't-dim');
+        await blank();
+      }
+      break;
+
+    case 'socrates':
+      await blank();
+      await print('[ACCESSING PHILOSOPHICAL ARCHIVES]', 't-amber');
+      await blank(400);
+      await print('"I know that I know nothing."', 't-teal', 600);
+      await blank(700);
+      await print('-- a wise grackle, probably.', 't-dim', 800);
+      await blank(900);
+      break;
+
+    case 'entropy':
+      await blank();
+      await print('[LOADING: Entropy from a Higher Dimension]', 't-amber');
+      await blank(400);
+      await print('A book about simulation theory, mysticism,', 't-text', 500);
+      await print('and the physics of information.', 't-text', 600);
+      await blank(700);
+      await print('Status: in progress.', 't-teal', 800);
+      await blank(900);
+      break;
+
+    case 'matrix':
+      await blank();
+      await print('initiating...', 't-dim');
+      await blank(300);
+      matrixEffect();
+      break;
+
+    case 'hack':
+      if (args === 'the planet') {
+        await blank();
+        await print('HACK THE PLANET!', 't-teal');
+        await blank(200);
+        await print('-- Hackers, 1995', 't-dim', 300);
+        await blank(400);
+      } else {
+        await blank();
+        await print('Usage: hack the planet', 't-dim');
+        await blank();
+      }
+      break;
+
+    case 'rm':
+      if (raw.includes('-rf') || raw.includes('-fr')) {
+        await blank();
+        await print('lol. no.', 't-red');
+        await blank();
+      } else {
+        await blank();
+        await print(`rm: ${args}: Operation not permitted`, 't-red');
+        await blank();
+      }
+      break;
+
+    default:
+      await blank();
+      await print(`command not found: ${base}`, 't-red');
+      await print('Type <span style="color:var(--teal)">help</span> for available commands.', 't-dim');
+      await blank();
+  }
+}
+
+// Matrix rain easter egg
+function matrixEffect() {
+  const chars = '01アイウエオカキクケコサシスセソタチツテト';
+  let count = 0;
+  const iv = setInterval(async () => {
+    let row = '';
+    for (let i = 0; i < 60; i++) {
+      row += chars[Math.floor(Math.random() * chars.length)];
+    }
+    await print(row, 't-teal');
+    count++;
+    if (count > 12) {
+      clearInterval(iv);
+      setTimeout(async () => {
+        await blank();
+        await print('There is no spoon.', 't-text');
+        await blank();
+      }, 200);
+    }
+  }, 80);
+}
+
+// Input handler
+termInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    const val = termInput.value;
+    termInput.value = '';
+    runCommand(val);
+  }
+
+  if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    if (historyIdx < cmdHistory.length - 1) {
+      historyIdx++;
+      termInput.value = cmdHistory[historyIdx];
+    }
+  }
+
+  if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    if (historyIdx > 0) {
+      historyIdx--;
+      termInput.value = cmdHistory[historyIdx];
+    } else {
+      historyIdx = -1;
+      termInput.value = '';
+    }
+  }
+
+  if (e.key === 'Tab') {
+    e.preventDefault();
+    const val = termInput.value.toLowerCase().trim();
+    if (!val) return;
+    const match = COMMANDS.find(c => c.startsWith(val));
+    if (match) termInput.value = match;
+  }
+});
+
+// Click overlay doesn't steal focus from input
+termOverlay.addEventListener('click', (e) => {
+  if (e.target === termOverlay) {
+    closeTerm();
+  } else {
+    termInput.focus();
+  }
+});
+
+// Scroll-based reveal
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.style.opacity = '1';
+      e.target.style.transform = 'translateY(0)';
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.skill-cat, .project-card, .highlight-row, .contact-card').forEach(el => {
+  el.style.opacity = '0';
+  el.style.transform = 'translateY(16px)';
+  el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+  observer.observe(el);
+});
+
+// Keyboard shortcut hint (backtick)
+document.addEventListener('keydown', (e) => {
+  if (e.key === '`') {
+    if (!isOpen) openTerm();
+  }
+});
+</script>
+</body>
+</html>
